@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171716">
+  <meta name="description" content="Animated Tales presents The Golden Eagle, a cinematic Roman frontier story. Choose your path through the Ister frontier.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23bd9958' d='M20 2 24 13 38 9 30 20 37 31 24 27 20 39 16 27 3 31 10 20 2 9 16 13Z'/%3E%3C/svg%3E">
+  <title>Animated Tales — The Golden Eagle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <main id="app">
+    <section id="stage" aria-label="Animated Roman frontier scene">
+      <canvas id="scene" aria-label="Cinematic 3D story scene"></canvas>
+      <div id="loading" role="status" aria-live="polite"><span class="spinner"></span><span id="loading-label">Preparing the frontier</span><progress id="load-progress" max="1" value="0"></progress></div>
+      <div class="stage-shade" aria-hidden="true"></div>
+      <div id="scene-caption" class="scene-caption" aria-live="polite"></div>
+    </section>
+
+    <section id="hub" aria-labelledby="hub-title">
+      <header class="brand"><a class="brand-mark" href="#hub" aria-label="Animated Tales home"><svg viewBox="0 0 52 52" role="img" aria-label="Eagle crest"><path d="M26 4 31 16 47 12 38 25 46 37 31 33 26 48 21 33 6 37 14 25 5 12 21 16Z"/><path d="M18 22c4-5 12-5 16 0l-3 5 4 7-9-3-9 3 4-7Z"/></svg></a><span>ANIMATED TALES</span><span class="brand-rule"></span><span class="brand-edition">STORIES IN MOTION</span></header>
+      <div class="hub-copy">
+        <p class="eyebrow"><span></span> A cinematic story game</p>
+        <h1 id="hub-title">The Golden<br><em>Eagle</em></h1>
+        <p class="subtitle">Legio XIII Vindex <i>·</i> The Ister Frontier</p>
+        <p class="hub-description">At the edge of the empire, every oath has a price. Lead a Roman veteran through mud, fire, and the choices that decide what survives.</p>
+        <div class="hub-actions"><button id="start" class="button button-gold" type="button">Begin the story <span aria-hidden="true">↗</span></button><button id="new" class="button button-quiet" type="button" hidden>New game</button></div>
+        <p id="resume-note" class="resume-note" hidden>Saved progress is ready to continue.</p>
+      </div>
+      <div class="hub-footer"><span>AN INTERACTIVE TALE</span><span>LEGIO XIII VINDEX</span><span>01 <b>—</b> 08</span></div>
+      <aside class="coming"><span class="coming-icon">✳</span><div><span class="eyebrow">THE COLLECTION</span><p>More tales<br><em>coming soon</em></p></div><span class="coming-index">02—</span></aside>
+      <div class="hub-grain" aria-hidden="true"></div>
+    </section>
+
+    <section id="game" aria-label="The Golden Eagle story player" hidden>
+      <header class="game-header"><button id="home" class="icon-button home-button" type="button" aria-label="Return to hub"><span aria-hidden="true">⌂</span><span class="home-label">HUB</span></button><a class="mini-brand" href="#hub">ANIMATED TALES <b>/</b> THE GOLDEN EAGLE</a><button id="mute" class="icon-button mute-button" type="button" aria-label="Mute sound" aria-pressed="false"><span id="mute-icon" aria-hidden="true">◖</span><span id="mute-label">SOUND ON</span></button></header>
+      <div class="game-layout">
+        <div class="scene-column"><div class="stage-meta"><span id="scene-place">THE ISTER FRONTIER</span><span class="scene-live"><i></i> SCENE IN MOTION</span></div></div>
+        <div class="story-column">
+          <div class="hud" id="hud" aria-label="Campaign status"><div class="rank-block"><span class="hud-label">RANK</span><strong id="rank">Recruit</strong></div><div class="stats" aria-label="Campaign stats"><div><span>GLORY</span><b id="stat-glory">0</b></div><div><span>DISCIPLINE</span><b id="stat-discipline">0</b></div><div><span>PURSE</span><b id="stat-purse">0</b></div><div><span>FAVOUR</span><b id="stat-favour">0</b></div><div><span>COMMAND</span><b id="stat-command">0</b></div></div></div>
+          <article id="reader" tabindex="-1" aria-live="polite" aria-atomic="false">
+            <div class="chapter-kicker"><span id="chapter-number">CHAPTER 01</span><span class="kicker-line"></span><span id="chapter-place">VIMINACIUM</span></div>
+            <h2 id="chapter">The Oath of Bronze</h2>
+            <p id="prose"></p>
+            <div id="choices" class="choices" aria-label="Your choices"></div>
+            <section id="outcome-panel" class="outcome-panel" hidden aria-labelledby="outcome-heading"><p class="eyebrow">THE CONSEQUENCE</p><h3 id="outcome-heading">The choice is made.</h3><p id="outcome"></p><p id="feedback" class="feedback"></p><button id="continue" class="button button-gold continue-button" type="button">Continue <span aria-hidden="true">→</span></button></section>
+            <section id="ending" class="ending" hidden aria-labelledby="ending-title"><p class="eyebrow">THE CAMPAIGN’S VERDICT</p><h3 id="ending-title"></h3><p id="ending-verdict"></p><div class="ending-rank">YOUR FINAL RANK <strong id="ending-rank"></strong></div><div class="ending-actions"><button id="restart" class="button button-gold" type="button">Begin again <span aria-hidden="true">↻</span></button><button id="ending-home" class="button button-quiet" type="button">Return to hub</button></div></section>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <noscript><p class="noscript">This story needs JavaScript to bring the frontier to life.</p></noscript>
+</body>
+</html>
