@@ -180,6 +180,7 @@ function buildCharacter(spec, mats, seed) {
   attachCaligae(rig, mats);
 
   if (spec.helmet) {
+    rig.hair.visible = false;
     attachGalea(rig, mats, {
       crest: Boolean(spec.crest),
       crestColor: spec.crest || 'red',
@@ -219,7 +220,8 @@ function buildCharacter(spec, mats, seed) {
     rig.setGrip('R', 1.0);
   } else if (spec.propR === 'aquila') {
     const aquila = createAquila(mats);
-    aquila.position.set(0, -0.58, 0.02);
+    aquila.rotation.x = Math.PI / 2;
+    aquila.position.set(0, 0, -0.58);
     rig.armR.propMount.add(aquila);
     rig.setGrip('R', 1.0);
   } else if (spec.propR === 'scroll') {
@@ -237,14 +239,15 @@ function buildCharacter(spec, mats, seed) {
 }
 
 /**
- * Builds instanced distant ranks (z = -4 .. -9) so 20-28 soldiers render in 4 draw calls.
+ * Builds instanced distant ranks (z = -4 .. -9) with shared geometry per body part.
  */
 function buildInstancedRanks(mats, count, hasEnemy) {
   const group = new T.Group();
 
   const torsoGeo = new T.CylinderGeometry(0.18, 0.16, 0.72, 10);
   const helmetGeo = new T.SphereGeometry(0.115, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.58);
-  const shieldGeo = new T.BoxGeometry(0.52, 0.92, 0.06);
+  const shieldGeo = new T.CylinderGeometry(0.42, 0.42, 0.92, 16, 1, true, -0.68, 1.36);
+  shieldGeo.translate(0, 0, -0.34);
   const spearGeo = new T.CylinderGeometry(0.012, 0.012, 1.95, 6);
 
   const torsoInst = new T.InstancedMesh(torsoGeo, mats.wool, count);
@@ -256,6 +259,24 @@ function buildInstancedRanks(mats, count, hasEnemy) {
   helmetInst.castShadow = true;
 
   group.add(torsoInst, helmetInst, shieldInst, spearInst);
+
+  const parts = [];
+  function detail(geometry, material, anchor, x, y, z) {
+    geometry.translate(x, y, z);
+    const inst = new T.InstancedMesh(geometry, material, count);
+    group.add(inst);
+    parts.push({ inst, anchor });
+  }
+  const skin = new T.MeshStandardMaterial({ color: 0xad7657 });
+  detail(new T.SphereGeometry(0.101, 16, 12).scale(1, 1.32, 1), skin, helmetInst, 0, -0.07, 0);
+  detail(new T.CylinderGeometry(0.066, 0.08, 0.16), skin, helmetInst, 0, -0.2, 0);
+  detail(new T.CylinderGeometry(0.21, 0.17, 0.44, 18), hasEnemy ? mats.hide : mats.iron, torsoInst, 0, 0.16, 0);
+  detail(new T.SphereGeometry(0.091, 16, 10).scale(1, 1, 0.6), mats.brass, shieldInst, 0, 0, 0.08);
+  for (const side of [-1, 1]) {
+    detail(new T.CapsuleGeometry(0.069, 0.64), mats.hide, torsoInst, side * 0.103, -0.65, 0);
+    detail(new T.CapsuleGeometry(0.057, 0.32), skin, torsoInst, side * 0.218, 0.14, 0.046);
+    detail(new T.BoxGeometry(0.021, 0.93, 0.025), mats.brass, shieldInst, side * 0.262, 0, -0.013);
+  }
 
   const slots = [];
   for (let idx = 0; idx < count; idx++) {
@@ -307,6 +328,10 @@ function buildInstancedRanks(mats, count, hasEnemy) {
       spearInst.setMatrixAt(idx, dummy.matrix);
     }
 
+    for (const { inst, anchor } of parts) {
+      inst.instanceMatrix.array.set(anchor.instanceMatrix.array);
+      inst.instanceMatrix.needsUpdate = true;
+    }
     torsoInst.instanceMatrix.needsUpdate = true;
     helmetInst.instanceMatrix.needsUpdate = true;
     shieldInst.instanceMatrix.needsUpdate = true;

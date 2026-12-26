@@ -15,12 +15,6 @@ export function makeWorld(shot) {
   root.add(weather.root);
   const lights = new T.Group();
   root.add(lights);
-  const warm = shot.hour?.includes('night') || shot.hour?.includes('midnight') || shot.hour?.includes('dusk') || shot.hour?.includes('evening');
-  const key = new T.DirectionalLight(warm ? 0xffc28a : 0xe6e5d8, warm ? 1.65 : 2.15);
-  key.position.set(-5, 9, 6);
-  lights.add(key);
-  const fill = new T.HemisphereLight(0x9bb7c8, 0x332a23, 1.15);
-  lights.add(fill);
   if (shot.sound === 'battle' || shot.sound === 'triumph') {
     const ember = new T.PointLight(0xff642c, 2.1, 15, 2);
     ember.position.set(-3.2, 2.8, -3.4);

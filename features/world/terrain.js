@@ -8,6 +8,7 @@ const mats = {
   ice: new T.MeshStandardMaterial({ color: 0xa6c3c6, roughness: 0.18, metalness: 0.12, transparent: true, opacity: 0.82 }),
   stone: new T.MeshStandardMaterial({ color: 0x69665d, roughness: 0.91 }),
 };
+for (const material of Object.values(mats)) material.userData.sharedWorld = true;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function mesh(geo, mat, parent, x = 0, y = 0, z = 0) {
   const o = new T.Mesh(geo, mat); o.position.set(x, y, z); parent.add(o); return o;
@@ -49,10 +50,10 @@ function makeWater(parent, frozen = false) {
 }
 function trench(parent, frozen = false) {
   const g = new T.Group(); parent.add(g);
-  box(g, mats.mud, 0, 0.025, -2.6, 12, 0.05, 2.3);
+  box(g, mats.mud, 0, 0.025, -2.6, 2.3, 0.05, 12);
   for (let side of [-1, 1]) {
     const berm = mesh(new T.CapsuleGeometry(0.48, 10.4, 4, 8), mats.earth, g, side * 1.55, 0.27, -2.6);
-    berm.rotation.y = Math.PI / 2;
+    berm.rotation.x = Math.PI / 2;
     for (let i = 0; i < 12; i++) {
       const stake = mesh(new T.ConeGeometry(0.1, 0.75, 5), mats.stone, g, side * (1.3 + ((i * 7 % 5) * 0.055)), 0.52, -7.3 + i * 0.86);
       stake.rotation.z = side * 0.15;

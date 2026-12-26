@@ -9,7 +9,7 @@ import {
 } from './direction.js';
 
 function disposeMaterial(mat) {
-  if (!mat) return;
+  if (!mat || mat.userData?.sharedWorld) return;
   const texProps = [
     'map',
     'normalMap',
@@ -251,6 +251,8 @@ export function createCinema(canvas, makeCast, makeWorld) {
     }
     nextScene.add(rig.group);
     applyLighting(rig, shot, requestedHero, renderer);
+    nextScene.background = rig.hemi.color.clone();
+    nextScene.fog = new T.FogExp2(nextScene.background, shot.weather === 'mist' ? 0.085 : 0.043);
     setShadowQuality(rig, qualityTier);
 
     sceneTime = 0;

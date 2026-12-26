@@ -1,3 +1,4 @@
+import { createAquila } from '../cast/kit.js';
 import * as T from '../../shared/three.module.js';
 
 const M = {
@@ -11,6 +12,7 @@ const M = {
   canvas: new T.MeshStandardMaterial({ color: 0x88765d, roughness: 1, side: T.DoubleSide }),
   flame: new T.MeshBasicMaterial({ color: 0xff8a35 }),
 };
+for (const material of Object.values(M)) material.userData.sharedWorld = true;
 function mesh(g, m, p, x=0, y=0, z=0) { const o = new T.Mesh(g,m); o.position.set(x,y,z); p.add(o); return o; }
 function box(p,m,x,y,z,sx,sy,sz) { return mesh(new T.BoxGeometry(sx,sy,sz),m,p,x,y,z); }
 function beam(p,a,b,r1=0.07,r2=r1,mat=M.wood) {
@@ -30,7 +32,7 @@ function plankWall(p, x, z, count=11, h=2.3, spacing=0.38) {
 }
 function banner(p,x,y,z,color=0x74251f,angle=0) {
   const cloth=new T.MeshStandardMaterial({color,roughness:0.96,side:T.DoubleSide});
-  beam(p,[x,y-1.1,z],[x,y+1.15,z],0.035,0.045,M.wood);
+  beam(p,[x,0,z],[x,y+1.15,z],0.035,0.045,M.wood);
   const flag=mesh(new T.PlaneGeometry(0.8,0.9,8,7),cloth,p,x+0.4,y+0.62,z);
   flag.rotation.y=angle; flag.userData.flag=true; flag.userData.phase=x*2+z;
   mesh(new T.SphereGeometry(0.08,8,6),M.bronze,p,x,y+1.22,z);
@@ -73,9 +75,10 @@ function siegeTower(p,x,z) {
   return g;
 }
 function standardGroup(p) {
-  banner(p,-1.2,2.0,-4,M.red,-0.12);
-  const eagle=mesh(new T.SphereGeometry(0.23,10,7),M.bronze,p,-1.2,2.03,-4.04); eagle.scale.set(1.45,.65,.55);
-  beam(p,[-1.2,1.92,-4.04],[-1.52,1.69,-4.04],0.04,0.025,M.bronze);
+  const standard = createAquila({ ashWood: M.wood, brass: M.bronze, wool: M.red });
+  standard.scale.setScalar(1.13);
+  standard.position.set(-1.8, 0.27, -4);
+  p.add(standard);
 }
 function makeDetail(shot,p) {
   const i=shot.i, place=(shot.place+' '+shot.action).toLowerCase();

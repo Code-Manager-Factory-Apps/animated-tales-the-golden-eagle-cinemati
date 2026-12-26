@@ -49,8 +49,9 @@ export function mount(app) {
     const title = byId('chapter');
     const prose = byId('prose');
     const data = app.view(s);
-    title.textContent = data.title;
-    prose.textContent = data.prose;
+    title.hidden = prose.hidden = ending;
+    title.textContent = ending ? "" : data.title;
+    prose.textContent = ending ? '' : data.prose;
     byId('chapter-number').textContent = ending ? 'CAMPAIGN COMPLETE' : `CHAPTER ${chapterNo}`;
     byId('chapter-place').textContent = ending ? 'THE ISTER FRONTIER' : app.shot(s.i)?.place?.toUpperCase() || 'THE ISTER FRONTIER';
     byId('scene-place').textContent = ending ? 'THE LAST STANDARD' : app.shot(s.i)?.place?.toUpperCase() || 'THE ISTER FRONTIER';
@@ -105,7 +106,7 @@ export function mount(app) {
     }
     if (ending) {
       byId('ending-title').textContent = data.ending.title;
-      byId('ending-verdict').textContent = data.ending.verdict;
+      byId('ending-verdict').textContent = data.ending.text;
       byId('ending-rank').textContent = data.rank;
     }
     const focusKey = `${s.i}:${s.phase}:${s.pick ?? ''}`;

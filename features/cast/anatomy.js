@@ -89,15 +89,15 @@ export function createSkinTexture({
  */
 function createLimbGeometry(length, rTop, rMid, rBot, radialSegs = 14) {
   const pts = [
-    new T.Vector2(0.001, 0),
+    new T.Vector2(rTop * 0.9, 0),
     new T.Vector2(rTop * 0.85, -length * 0.03),
     new T.Vector2(rTop, -length * 0.16),
     new T.Vector2(rMid, -length * 0.48),
     new T.Vector2(rBot * 1.06, -length * 0.82),
     new T.Vector2(rBot, -length * 0.96),
-    new T.Vector2(0.001, -length),
+    new T.Vector2(rBot, -length),
   ];
-  const geo = new T.LatheGeometry(pts, radialSegs);
+  const geo = new T.LatheGeometry(pts.reverse(), Math.max(20, radialSegs));
   geo.computeVertexNormals();
   return geo;
 }
@@ -208,32 +208,26 @@ function createEarGeometry() {
  */
 function createHairMesh(hairMat, style = 'roman') {
   const group = new T.Group();
-  const capGeo = new T.SphereGeometry(0.106, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.62);
+  const capGeo = new T.SphereGeometry(0.109, 40, 26, 0, Math.PI * 2, 0, Math.PI * 0.62);
   const pos = capGeo.attributes.position;
   const v = new T.Vector3();
   for (let i = 0; i < pos.count; i++) {
     v.fromBufferAttribute(pos, i);
-    v.x *= 0.94;
+    v.x *= 0.98;
     v.y *= 1.14;
     v.z *= 1.08;
     // Slight tousled ridge texture
     const wave = Math.sin(v.x * 75 + v.z * 60) * 0.0025;
     v.addScaledVector(v.clone().normalize(), wave);
-    v.y += 0.058;
+    // Raise the hairline over the forehead while retaining temple coverage.
+    const front = Math.max(0, v.z / 0.11);
+    v.y += 0.059 + front ** 1.4 * 0.091 * Math.max(0, 0.8 - v.y * 7);
     pos.setXYZ(i, v.x, v.y, v.z);
   }
   capGeo.computeVertexNormals();
   const cap = new T.Mesh(capGeo, hairMat);
-  cap.rotation.x = -0.22;
-  cap.position.z = -0.008;
+  cap.position.z = -0.004;
   group.add(cap);
-
-  // Brow fringe / temple locks
-  const fringeGeo = new T.CylinderGeometry(0.094, 0.096, 0.024, 18, 1, true, -Math.PI * 0.42, Math.PI * 0.84);
-  const fringe = new T.Mesh(fringeGeo, hairMat);
-  fringe.position.set(0, 0.118, 0.008);
-  fringe.rotation.x = 0.18;
-  group.add(fringe);
 
   if (style === 'barbarian') {
     // Longer back locks & beard
@@ -487,20 +481,20 @@ export function createHuman(options = {}) {
   head.add(browR);
 
   // Sculpted Upper & Lower Lips + Jaw pivot
-  const upperLip = new T.Mesh(new T.CapsuleGeometry(0.0052, 0.024, 4, 10), lipMat);
+  const upperLip = new T.Mesh(new T.CapsuleGeometry(0.0035, 0.028, 4, 10), lipMat);
   upperLip.rotation.z = Math.PI * 0.5;
   upperLip.scale.set(1, 1, 0.72);
-  upperLip.position.set(0, 0.005, 0.093);
+  upperLip.position.set(0, 0.005, 0.090);
   head.add(upperLip);
 
   const jaw = new T.Group();
   jaw.position.set(0, 0.012, 0.02);
   head.add(jaw);
 
-  const lowerLip = new T.Mesh(new T.CapsuleGeometry(0.0055, 0.021, 4, 10), lipMat);
+  const lowerLip = new T.Mesh(new T.CapsuleGeometry(0.0037, 0.025, 4, 10), lipMat);
   lowerLip.rotation.z = Math.PI * 0.5;
   lowerLip.scale.set(1, 1, 0.76);
-  lowerLip.position.set(0, -0.015, 0.071);
+  lowerLip.position.set(0, -0.014, 0.066);
   jaw.add(lowerLip);
 
   // Hair
@@ -523,6 +517,7 @@ export function createHuman(options = {}) {
     const elbow = new T.Group();
     elbow.position.set(0, -0.30, 0);
     shoulder.add(elbow);
+    elbow.add(new T.Mesh(new T.SphereGeometry(0.041, 20, 14), skinMat));
 
     const forearm = new T.Mesh(createLimbGeometry(0.27, 0.042, 0.037, 0.028, 12), skinMat);
     forearm.castShadow = true;
@@ -531,6 +526,7 @@ export function createHuman(options = {}) {
     const wrist = new T.Group();
     wrist.position.set(0, -0.27, 0);
     elbow.add(wrist);
+    wrist.add(new T.Mesh(new T.SphereGeometry(0.029, 20, 14), skinMat));
 
     const handObj = createHand(skinMat, side);
     wrist.add(handObj.hand);
@@ -554,6 +550,7 @@ export function createHuman(options = {}) {
     const knee = new T.Group();
     knee.position.set(0, -0.43, 0);
     hip.add(knee);
+    knee.add(new T.Mesh(new T.SphereGeometry(0.055, 20, 14), skinMat));
 
     const shin = new T.Mesh(createLimbGeometry(0.42, 0.053, 0.056, 0.037, 14), skinMat);
     shin.castShadow = true;
@@ -562,6 +559,7 @@ export function createHuman(options = {}) {
     const ankle = new T.Group();
     ankle.position.set(0, -0.42, 0);
     knee.add(ankle);
+    ankle.add(new T.Mesh(new T.SphereGeometry(0.038, 20, 14), skinMat));
 
     // Foot rests cleanly from ankle (y=0.06) down to ground (y=0)
     const footMesh = new T.Mesh(new T.BoxGeometry(0.088, 0.058, 0.22), skinMat);

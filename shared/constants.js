@@ -22,7 +22,7 @@ export const MAT = {
 };
 
 const shotDetails = [
-  ['The Oath of Bronze', 'oath', 'Viminacium parade ground', 'A recruit answers the sacramentum beside the eagle standard', 'rain', 'wind', 'dusk'],
+  ['The Oath of Bronze', 'oath', 'Viminacium parade ground', 'A recruit answers the sacramentum beside the eagle standard', 'rain', 'rain', 'dusk'],
   ['The Wet Trench', 'field', 'North rampart ditch', 'A tent group cuts a waterlogged trench through winter clay', 'rain', 'camp', 'sundown'],
   ['The First Watch', 'river', 'Willow ford watchtower', 'A silent skiff emerges from the river fog below the tower', 'river', 'wind', 'midnight'],
   ['Iron at the Ford', 'field', 'Ister gravel bank', 'A shield line collides with riders in the shallows', 'battle', 'battle', 'daybreak'],

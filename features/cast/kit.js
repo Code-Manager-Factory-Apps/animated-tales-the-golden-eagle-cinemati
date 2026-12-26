@@ -144,18 +144,18 @@ export function attachTunic(rig, mats, variant = 'legionary') {
 
   // Upper tunic torso
   const torsoCover = new T.Mesh(
-    new T.CylinderGeometry(0.185, 0.155, 0.44, 18),
+    new T.CylinderGeometry(0.187, 0.155, 0.56, 32),
     tunicMat
   );
   torsoCover.scale.set(1.12, 1, 0.80);
-  torsoCover.position.set(0, 0.04, 0);
+  torsoCover.position.set(0, -0.02, 0);
   torsoCover.castShadow = true;
   rig.chest.add(torsoCover);
 
   // Tunic sleeves
   for (const arm of [rig.armL, rig.armR]) {
     const sleeve = new T.Mesh(
-      new T.CylinderGeometry(0.064, 0.056, 0.17, 12),
+      new T.CylinderGeometry(0.066, 0.058, 0.17, 24),
       tunicMat
     );
     sleeve.position.set(0, -0.08, 0);
@@ -234,10 +234,10 @@ export function attachSegmentata(rig, mats) {
 
   // 4 overlapping waist girth hoops
   for (let i = 0; i < 4; i++) {
-    const rTop = 0.180 - i * 0.004;
-    const rBot = 0.175 - i * 0.004;
+    const rTop = 0.186 - i * 0.003;
+    const rBot = 0.190 - i * 0.003;
     const hoop = new T.Mesh(
-      new T.CylinderGeometry(rTop, rBot, 0.054, 20),
+      new T.CylinderGeometry(rTop, rBot, 0.054, 32),
       mats.iron
     );
     hoop.scale.set(1.12, 1, 0.82);
@@ -247,7 +247,7 @@ export function attachSegmentata(rig, mats) {
 
     // Brass hinge/buckle rivets down front center
     const rivetL = new T.Mesh(new T.BoxGeometry(0.014, 0.022, 0.010), mats.brass);
-    rivetL.position.set(0.025, 0.045 - i * 0.048, 0.152);
+    rivetL.position.set(0.025, 0.045 - i * 0.048, rTop * 0.82);
     segGroup.add(rivetL);
 
     const rivetR = rivetL.clone();
@@ -286,11 +286,11 @@ export function attachSegmentata(rig, mats) {
  */
 export function attachOfficerCuirass(rig, mats) {
   const cuirass = new T.Mesh(
-    new T.CylinderGeometry(0.194, 0.158, 0.36, 20),
+    new T.CylinderGeometry(0.196, 0.173, 0.44, 32),
     mats.brass
   );
   cuirass.scale.set(1.13, 1, 0.82);
-  cuirass.position.set(0, 0.05, 0);
+  cuirass.position.set(0, 0.014, 0);
   cuirass.castShadow = true;
   rig.chest.add(cuirass);
 
